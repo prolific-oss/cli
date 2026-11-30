@@ -4,6 +4,8 @@
 
 <!-- Add manual release notes here. They will be merged into the generated changelog at release time. -->
 
+## 1.3.4
+
 - `taskbuilder batch create` can create a review batch with the `--review-*` flags: `--review-source-batch-id`, `--review-study-id`, `--review-sample-rate-bps` (1 to 10000, where 1000 is one submission in ten), `--review-rubrics-file` or `--review-rubrics-json`, and `--review-notes`. A review covers every study on the source batch unless `--review-study-id` limits it to one, which is worth doing when the batch has several. A review batch creates its own dataset and builds its form from the rubrics, so `--dataset-id` and the batch-items flags cannot be used with them. `--dataset-id` is still required for any other batch, but a missing one now gets the CLI's own message.
 - `taskbuilder batch view` shows a review batch's source batch, its rubrics and whether it has a notes box. The review link's round and status are not shown, because the API does not return them.
 - `taskbuilder batch update` replaces a review batch's rubrics with `--review-rubrics-file` or `--review-rubrics-json`, and sets the notes box with `--review-notes`. They are replaced together, so leaving `--review-notes` off turns the box off. The API refuses the change once reviewers have responded, and the CLI shows its message. See `docs/examples/review-rubrics.json`.
@@ -21,10 +23,35 @@
 
 - Add `prolific taskbuilder file upload -w <workspace_id> -f <video>` to upload an `.mp4` or `.webm` video and print its public URL, and `prolific taskbuilder file delete <public-url>` to remove it. Deleting a file that is already gone is not an error.
 - Support the `audio_recording` instruction type. `prolific taskbuilder batch responses` now shows the recording ID, duration, file name, size, content type and file key for recorded answers, and an empty `Recording:` line when an optional recording was skipped. `docs/examples/collection.json` and `collection.yaml` include an `audio_recording` item.
+- Add taskbuilder file upload and delete
+- Add size limit, scan notice and gate message to file commands
+- Create a review batch with taskbuilder batch create (#564)
+- Bring consistency to usage comments (kebab-case) (#562)
 
 ### Studies
 
 - Add `study list --raw` (also `studies --raw`) to output the full API JSON response, preserving fields unknown to the CLI and pagination metadata. Existing `--json` output is unchanged. (#534)
+
+### Collections
+
+- Read custom_html from a file in collection templates
+- Align naming with DCT
+- Add --html-dir and limit html_file to its folder
+- Move readCustomHMTL to shared helper
+- Clarify custom_html gate and stray html_file errors
+
+### Workspaces
+
+- Add a required --description flag to workspace create
+
+### Core
+
+- Identify CLI API requests with client header
+- Support audio_recording instruction and responses
+- Add raw JSON output for study lists (#560)
+- Use prolific-cli client identity
+- Move the participant group client code to separate file (#571)
+- Move the study client code to the study file (#573)
 
 ## 1.3.3
 
