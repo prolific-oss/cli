@@ -4,6 +4,8 @@
 
 <!-- Add manual release notes here. They will be merged into the generated changelog at release time. -->
 
+- `study create` now fails when the study file has a key the CLI doesn't recognise, such as `external_id` or `metadata`, instead of creating the study without it. The error names each unknown key and where it is, for example `'filters[0]' has invalid keys: colour`. This matches `collection update`. Remove or rename the key and run the command again. (#532)
+
 ## 1.3.4
 
 - `taskbuilder batch create` can create a review batch with the `--review-*` flags: `--review-source-batch-id`, `--review-study-id`, `--review-sample-rate-bps` (1 to 10000, where 1000 is one submission in ten), `--review-rubrics-file` or `--review-rubrics-json`, and `--review-notes`. A review covers every study on the source batch unless `--review-study-id` limits it to one, which is worth doing when the batch has several. A review batch creates its own dataset and builds its form from the rubrics, so `--dataset-id` and the batch-items flags cannot be used with them. `--dataset-id` is still required for any other batch, but a missing one now gets the CLI's own message.
