@@ -41,9 +41,9 @@ $ prolific study create -t my-study.json`,
 				id = current
 			}
 
-			templates := listTemplates()
+			templates := examples.Templates()
 
-			var match *Template
+			var match *examples.Template
 			for i, t := range templates {
 				if t.ID != id {
 					continue
