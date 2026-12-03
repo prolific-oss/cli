@@ -5,15 +5,21 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/golang/mock/gomock"
 	"github.com/prolific-oss/cli/client"
 	"github.com/prolific-oss/cli/cmd/study"
+	"github.com/prolific-oss/cli/docs/examples"
 	"github.com/prolific-oss/cli/mock_client"
 	"github.com/prolific-oss/cli/model"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var studyTemplate = model.CreateStudy{
@@ -346,4 +352,90 @@ func TestCreateCommandCanHandleErrorsWhenPublishing(t *testing.T) {
 	if err.Error() != expected {
 		t.Fatalf("expected %s; got %v", expected, err.Error())
 	}
+}
+
+func TestCreateCommandRejectsUnknownKeys(t *testing.T) {
+	tests := []struct {
+		name     string
+		ext      string
+		contents string
+		wantKeys []string
+	}{
+		{
+			name:     "top-level yaml key",
+			ext:      "yaml",
+			contents: "name: Study\nexternal_id: abc\n",
+			wantKeys: []string{"external_id"},
+		},
+		{
+			name:     "top-level json object",
+			ext:      "json",
+			contents: `{"name": "Study", "metadata": {"source": "import"}}`,
+			wantKeys: []string{"metadata"},
+		},
+		{
+			name:     "several top-level keys",
+			ext:      "yaml",
+			contents: "name: Study\nexternal_id: abc\nmetadata:\n  source: import\n",
+			wantKeys: []string{"external_id", "metadata"},
+		},
+		{
+			name:     "nested key",
+			ext:      "json",
+			contents: `{"name": "Study", "filters": [{"filter_id": "age", "selected_range": {"lower": 18}, "colour": "blue"}]}`,
+			wantKeys: []string{"colour"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// No CreateStudy expectation: the API must not be called.
+			c := mock_client.NewMockAPI(gomock.NewController(t))
+			path := filepath.Join(t.TempDir(), "study."+tt.ext)
+			require.NoError(t, os.WriteFile(path, []byte(tt.contents), 0o600))
+
+			var b bytes.Buffer
+			cmd := study.NewCreateCommand(c, &b)
+			require.NoError(t, cmd.Flags().Set("template-path", path))
+
+			err := cmd.RunE(cmd, nil)
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "unable to map "+path+" to study model")
+			assert.Contains(t, err.Error(), "invalid keys")
+			for _, key := range tt.wantKeys {
+				assert.Contains(t, err.Error(), key)
+			}
+			assert.Empty(t, b.String())
+		})
+	}
+}
+
+// Every study template in docs/examples must still load now that unknown keys
+// are rejected.
+func TestCreateCommandAcceptsEveryExampleStudy(t *testing.T) {
+	entries, err := fs.ReadDir(examples.FS, ".")
+	require.NoError(t, err)
+
+	tested := 0
+	for _, entry := range entries {
+		data, err := fs.ReadFile(examples.FS, entry.Name())
+		require.NoError(t, err)
+		if !bytes.Contains(data, []byte("total_available_places")) {
+			continue
+		}
+		tested++
+
+		t.Run(entry.Name(), func(t *testing.T) {
+			c := mock_client.NewMockAPI(gomock.NewController(t))
+			c.EXPECT().CreateStudy(gomock.Any()).Return(&actualStudy, nil)
+
+			cmd := study.NewCreateCommand(c, io.Discard)
+			require.NoError(t, cmd.Flags().Set("template-path", filepath.Join("../../docs/examples", entry.Name())))
+			require.NoError(t, cmd.Flags().Set("silent", "true"))
+
+			require.NoError(t, cmd.RunE(cmd, nil))
+		})
+	}
+	require.NotZero(t, tested, "no example study templates found")
 }

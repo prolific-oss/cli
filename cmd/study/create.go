@@ -29,6 +29,10 @@ func NewCreateCommand(client client.API, w io.Writer) *cobra.Command {
 		Short: "Creation of studies",
 		Long: `Create studies on the Prolific Platform.
 
+Every key in the study file must be one the CLI recognises. An unknown or
+misspelt key stops the command with an error that names it, so nothing is
+dropped without you knowing.
+
 The template's filters array contains filter_id objects with selected_values
 (for choice filters) or selected_range (lower/upper bounds for range filters).
 Top-level filters are combined with AND. Use filter_id "and" or "or" with
@@ -145,7 +149,7 @@ func createStudy(client client.API, opts CreateOptions, w io.Writer) error {
 	}
 
 	var s model.CreateStudy
-	err = v.Unmarshal(&s)
+	err = v.UnmarshalExact(&s)
 	if err != nil {
 		return fmt.Errorf("unable to map %s to study model: %s", opts.TemplatePath, err)
 	}
