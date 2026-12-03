@@ -4,11 +4,11 @@ go 1.27.4
 
 require (
 	github.com/acarl005/stripansi v0.0.0-20180116102854-5a71ef0e047d // MIT
-	github.com/charmbracelet/bubbles v1.0.0 // MIT
-	github.com/charmbracelet/bubbletea v1.3.10 // MIT
-	github.com/charmbracelet/lipgloss v1.1.0 // MIT
+	github.com/charmbracelet/bubbles v1.0.1 // MIT
+	github.com/charmbracelet/bubbletea v1.3.11 // MIT
+	github.com/charmbracelet/lipgloss v1.1.1 // MIT
 	github.com/getkin/kin-openapi v0.153.0
-	github.com/go-viper/mapstructure/v2 v2.4.0
+	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/golang/mock v1.6.0 // Apache 2.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mitchellh/go-homedir v1.1.0 // MIT
