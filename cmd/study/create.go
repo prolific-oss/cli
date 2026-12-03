@@ -1,14 +1,19 @@
 package study
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
+	"strings"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/prolific-oss/cli/client"
 	"github.com/prolific-oss/cli/model"
-
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"gopkg.in/yaml.v3"
 )
 
 // CreateOptions is the options for the creating a study command.
@@ -141,17 +146,9 @@ peripheral_requirements:
 }
 
 func createStudy(client client.API, opts CreateOptions, w io.Writer) error {
-	v := viper.New()
-	v.SetConfigFile(opts.TemplatePath)
-	err := v.ReadInConfig()
+	s, err := readStudyFile(opts.TemplatePath)
 	if err != nil {
 		return err
-	}
-
-	var s model.CreateStudy
-	err = v.UnmarshalExact(&s)
-	if err != nil {
-		return fmt.Errorf("unable to map %s to study model: %s", opts.TemplatePath, err)
 	}
 
 	study, err := client.CreateStudy(s)
@@ -176,4 +173,76 @@ func createStudy(client client.API, opts CreateOptions, w io.Writer) error {
 	}
 
 	return nil
+}
+
+// readStudyFile loads a study file and decodes it strictly, so any key
+// model.CreateStudy doesn't declare is an error.
+//
+// Viper's UnmarshalExact isn't enough on its own: Viper rebuilds its settings
+// from flattened keys, which drops a key whose value is {} or null, so an
+// unknown key like `metadata: {}` would never reach the decoder. JSON and YAML
+// files are therefore decoded from their parsed contents, with the decoder
+// settings Viper uses. Viper still reads the file first, so read errors and the
+// other formats it supports are unchanged.
+func readStudyFile(path string) (model.CreateStudy, error) {
+	var s model.CreateStudy
+
+	v := viper.New()
+	v.SetConfigFile(path)
+	if err := v.ReadInConfig(); err != nil {
+		return s, err
+	}
+
+	settings, ok, err := parseStudyFile(path)
+	if err != nil {
+		return s, err
+	}
+	if !ok {
+		if err := v.UnmarshalExact(&s); err != nil {
+			return s, fmt.Errorf("unable to map %s to study model: %s", path, err)
+		}
+		return s, nil
+	}
+
+	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
+		DecodeHook: mapstructure.ComposeDecodeHookFunc(
+			mapstructure.StringToTimeDurationHookFunc(),
+			mapstructure.StringToSliceHookFunc(","),
+		),
+		ErrorUnused:      true,
+		WeaklyTypedInput: true,
+		Result:           &s,
+	})
+	if err != nil {
+		return s, err
+	}
+	if err := decoder.Decode(settings); err != nil {
+		return s, fmt.Errorf("unable to map %s to study model: %s", path, err)
+	}
+	return s, nil
+}
+
+// parseStudyFile parses a JSON or YAML study file into a map, keeping keys whose
+// value is {} or null. It reports false for any other format.
+func parseStudyFile(path string) (map[string]any, bool, error) {
+	var unmarshal func([]byte, any) error
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".json":
+		unmarshal = json.Unmarshal
+	case ".yaml", ".yml":
+		unmarshal = yaml.Unmarshal
+	default:
+		return nil, false, nil
+	}
+
+	data, err := os.ReadFile(path) // #nosec G304 -- the user chose this file with --template-path
+	if err != nil {
+		return nil, false, err
+	}
+
+	settings := map[string]any{}
+	if err := unmarshal(data, &settings); err != nil {
+		return nil, false, fmt.Errorf("unable to parse %s: %s", path, err)
+	}
+	return settings, true, nil
 }

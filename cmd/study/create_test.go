@@ -3,10 +3,10 @@ package study_test
 import (
 	"bufio"
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -380,6 +380,30 @@ func TestCreateCommandRejectsUnknownKeys(t *testing.T) {
 			wantKeys: []string{"external_id", "metadata"},
 		},
 		{
+			name:     "empty object",
+			ext:      "yaml",
+			contents: "name: Study\nmetadata: {}\n",
+			wantKeys: []string{"metadata"},
+		},
+		{
+			name:     "null json value",
+			ext:      "json",
+			contents: `{"name": "Study", "external_id": null}`,
+			wantKeys: []string{"external_id"},
+		},
+		{
+			name:     "empty yaml value",
+			ext:      "yml",
+			contents: "name: Study\nexternal_id:\n",
+			wantKeys: []string{"external_id"},
+		},
+		{
+			name:     "empty object inside a known object",
+			ext:      "yaml",
+			contents: "name: Study\nsubmissions_config:\n  bogus: {}\n",
+			wantKeys: []string{"submissions_config", "bogus"},
+		},
+		{
 			name:     "nested key",
 			ext:      "json",
 			contents: `{"name": "Study", "filters": [{"filter_id": "age", "selected_range": {"lower": 18}, "colour": "blue"}]}`,
@@ -411,27 +435,45 @@ func TestCreateCommandRejectsUnknownKeys(t *testing.T) {
 	}
 }
 
-// Every study template in docs/examples must still load now that unknown keys
-// are rejected.
-func TestCreateCommandAcceptsEveryExampleStudy(t *testing.T) {
-	entries, err := fs.ReadDir(examples.FS, ".")
+func TestCreateCommandAcceptsKnownKeysThatAreEmptyOrNull(t *testing.T) {
+	c := mock_client.NewMockAPI(gomock.NewController(t))
+	// {} and [] decode to empty values rather than nil, but the fields are
+	// omitempty, so the API receives the same request body.
+	want, err := json.Marshal(model.CreateStudy{Name: "Study"})
 	require.NoError(t, err)
-
-	tested := 0
-	for _, entry := range entries {
-		data, err := fs.ReadFile(examples.FS, entry.Name())
+	c.EXPECT().CreateStudy(gomock.Any()).DoAndReturn(func(s model.CreateStudy) (*model.Study, error) {
+		got, err := json.Marshal(s)
 		require.NoError(t, err)
-		if !bytes.Contains(data, []byte("total_available_places")) {
+		assert.JSONEq(t, string(want), string(got))
+		return &actualStudy, nil
+	})
+	path := filepath.Join(t.TempDir(), "study.yaml")
+	contents := "name: Study\ncompletion_code: null\ndata_collection_metadata: {}\nsubmissions_config: {}\nfilters: []\n"
+	require.NoError(t, os.WriteFile(path, []byte(contents), 0o600))
+
+	cmd := study.NewCreateCommand(c, io.Discard)
+	require.NoError(t, cmd.Flags().Set("template-path", path))
+	require.NoError(t, cmd.Flags().Set("silent", "true"))
+
+	require.NoError(t, cmd.RunE(cmd, nil))
+}
+
+// Every bundled study template, as `prolific template list` lists them, must
+// still load now that unknown keys are rejected.
+func TestCreateCommandAcceptsEveryExampleStudy(t *testing.T) {
+	tested := 0
+	for _, tmpl := range examples.Templates() {
+		if tmpl.Category != examples.CategoryStudy {
 			continue
 		}
 		tested++
 
-		t.Run(entry.Name(), func(t *testing.T) {
+		t.Run(tmpl.Filename, func(t *testing.T) {
 			c := mock_client.NewMockAPI(gomock.NewController(t))
 			c.EXPECT().CreateStudy(gomock.Any()).Return(&actualStudy, nil)
 
 			cmd := study.NewCreateCommand(c, io.Discard)
-			require.NoError(t, cmd.Flags().Set("template-path", filepath.Join("../../docs/examples", entry.Name())))
+			require.NoError(t, cmd.Flags().Set("template-path", filepath.Join("../../docs/examples", tmpl.Filename)))
 			require.NoError(t, cmd.Flags().Set("silent", "true"))
 
 			require.NoError(t, cmd.RunE(cmd, nil))
