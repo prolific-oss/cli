@@ -409,7 +409,7 @@ unknown_field: "should cause error"
 			mockReturn:     nil,
 			mockError:      nil,
 			expectedOutput: "",
-			expectedError:  "unable to unmarshal config file: decoding failed due to the following error(s):\n\n'' has invalid keys: unknown_field",
+			expectedError:  "unable to unmarshal config file: decoding failed due to the following error(s):\n\n'model.UpdateCollection' has invalid keys: unknown_field",
 			skipMock:       true,
 		},
 		{
@@ -435,7 +435,7 @@ unknown_field: "should cause error"
 			mockReturn:     nil,
 			mockError:      nil,
 			expectedOutput: "",
-			expectedError:  "unable to unmarshal config file: decoding failed due to the following error(s):\n\n'' has invalid keys: unknown_field",
+			expectedError:  "unable to unmarshal config file: decoding failed due to the following error(s):\n\n'model.UpdateCollection' has invalid keys: unknown_field",
 			skipMock:       true,
 		},
 		{
