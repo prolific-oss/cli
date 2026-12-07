@@ -4,7 +4,21 @@
 
 <!-- Add manual release notes here. They will be merged into the generated changelog at release time. -->
 
+## 1.3.5
+
 - `study create` now fails when the study file has a key the CLI doesn't recognise, such as `external_id` or `metadata`, instead of creating the study without it. The error names each unknown key and where it is, for example `'filters[0]' has invalid keys: colour`. This matches `collection update`. Remove or rename the key and run the command again. (#532)
+
+### Study
+
+- Reject unknown keys in the study create file (#581)
+
+### Core
+
+- Move the survey client code to a survey file (#574)
+- Move the filter client code to the filter file (#576)
+- Move the task builder client code to a task builder file (#577)
+- Move the submission client code to a submission file (#578)
+- Move the hook client code to a hook file (#579)
 
 ## 1.3.4
 
