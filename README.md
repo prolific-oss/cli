@@ -141,7 +141,7 @@ make all
 ./prolific
 ```
 
-You can also install into your `$GOPATH/bin` by running `make build && go install`.
+You can also install into your `$GOPATH/bin` by running `make install-binary`.
 
 </details>
 
