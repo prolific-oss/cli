@@ -4,6 +4,10 @@
 
 <!-- Add manual release notes here. They will be merged into the generated changelog at release time. -->
 
+## 1.3.6
+
+- Maintenance and dependency updates
+
 ## 1.3.5
 
 - `study create` now fails when the study file has a key the CLI doesn't recognise, such as `external_id` or `metadata`, instead of creating the study without it. The error names each unknown key and where it is, for example `'filters[0]' has invalid keys: colour`. This matches `collection update`. Remove or rename the key and run the command again. (#532)
