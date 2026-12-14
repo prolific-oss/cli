@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbles v1.0.1 // MIT
 	github.com/charmbracelet/bubbletea v1.3.11 // MIT
 	github.com/charmbracelet/lipgloss v1.1.1 // MIT
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/golang/mock v1.6.0 // Apache 2.0
 	github.com/mattn/go-isatty v0.0.24
@@ -19,7 +19,7 @@ require (
 	github.com/spf13/viper v1.21.0 // MIT
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/exp v0.0.0-20250819193227-8b4c13bb791b // BSD-3-Clause
-	golang.org/x/text v0.44.0 // BSD-3-Clause
+	golang.org/x/text v0.45.0 // BSD-3-Clause
 	gopkg.in/yaml.v3 v3.0.1
 )
 

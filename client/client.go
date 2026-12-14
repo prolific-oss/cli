@@ -461,7 +461,7 @@ func (c *Client) DeleteCollectionExport(collectionID, exportID string) error {
 // ExportDemographics triggers a demographic data export for all submissions in a study.
 func (c *Client) ExportDemographics(ID string) (string, error) {
 	url := fmt.Sprintf("/api/v1/studies/%s/demographic-export/", ID)
-	httpResponse, err := c.ExecuteBuilder().PostRequest(url).Execute()
+	httpResponse, err := c.ExecuteBuilder().PostRequest(url).Body(struct{}{}).Execute()
 	if err != nil {
 		return "", err
 	}

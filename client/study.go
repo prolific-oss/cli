@@ -73,6 +73,7 @@ func (c *Client) DuplicateStudy(ID string) (*model.Study, error) {
 	url := fmt.Sprintf("/api/v1/studies/%s/clone/", ID)
 	_, err := c.ExecuteBuilder().
 		PostRequest(url).
+		Body(struct{}{}).
 		Status(http.StatusOK).
 		Decode(&response).
 		Execute()
