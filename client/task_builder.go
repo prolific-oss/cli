@@ -59,6 +59,31 @@ func (c *Client) GetAITaskBuilderBatch(batchID string) (*GetAITaskBuilderBatchRe
 	return &response, nil
 }
 
+// DuplicateAITaskBuilderBatch will copy a Task Builder batch. An empty name
+// leaves the API to name the copy "<original name> (Copy)". The copy shares the
+// original's dataset unless uploadNewDataset is set, which leaves it without one.
+func (c *Client) DuplicateAITaskBuilderBatch(batchID, name string, uploadNewDataset bool) (*CreateAITaskBuilderBatchResponse, error) {
+	var response CreateAITaskBuilderBatchResponse
+
+	payload := struct {
+		Name             string `json:"name,omitempty"`
+		UploadNewDataset bool   `json:"upload_new_dataset,omitempty"`
+	}{Name: name, UploadNewDataset: uploadNewDataset}
+
+	url := fmt.Sprintf("/api/v1/data-collection/batches/%s/duplicate", batchID)
+	_, err := c.ExecuteBuilder().
+		PostRequest(url).
+		Body(payload).
+		Status(http.StatusCreated).
+		Decode(&response).
+		Execute()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+}
+
 // GetAITaskBuilderBatchStatus will return the status of a Task Builder batch.
 func (c *Client) GetAITaskBuilderBatchStatus(batchID string) (*GetAITaskBuilderBatchStatusResponse, error) {
 	var response GetAITaskBuilderBatchStatusResponse

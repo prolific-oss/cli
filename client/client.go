@@ -68,6 +68,7 @@ type API interface {
 	ListCollectionExportJobs(collectionID string) ([]ExportJobListItem, error)
 	DeleteCollectionExport(collectionID, exportID string) error
 	UpdateCollection(ID string, collection model.UpdateCollection) (*model.Collection, error)
+	DuplicateCollection(ID, name string) (*model.Collection, error)
 
 	GetHooks(workspaceID string, enabled bool, limit, offset int) (*ListHooksResponse, error)
 	GetHookEventTypes() (*ListHookEventTypesResponse, error)
@@ -134,6 +135,7 @@ type API interface {
 	PayBonusPayments(id string) error
 
 	CreateAITaskBuilderBatch(params CreateBatchParams) (*CreateAITaskBuilderBatchResponse, error)
+	DuplicateAITaskBuilderBatch(batchID, name string, uploadNewDataset bool) (*CreateAITaskBuilderBatchResponse, error)
 	CreateAITaskBuilderInstructions(batchID string, instructions CreateAITaskBuilderInstructionsPayload) (*CreateAITaskBuilderInstructionsResponse, error)
 	SetupAITaskBuilderBatch(batchID, datasetID string, tasksPerGroup int) (*SetupAITaskBuilderBatchResponse, error)
 	CreateAITaskBuilderDataset(workspaceID string, payload CreateAITaskBuilderDatasetPayload) (*CreateAITaskBuilderDatasetResponse, error)
@@ -649,6 +651,29 @@ func (c *Client) UpdateCollection(ID string, collection model.UpdateCollection) 
 	_, err := c.ExecuteBuilder().
 		PutRequest(url).
 		Body(collection).
+		Decode(&response).
+		Execute()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+}
+
+// DuplicateCollection will copy a collection into the same workspace. An empty
+// name leaves the API to name the copy "<original name> (Copy)".
+func (c *Client) DuplicateCollection(ID, name string) (*model.Collection, error) {
+	var response model.Collection
+
+	payload := struct {
+		Name string `json:"name,omitempty"`
+	}{Name: name}
+
+	url := fmt.Sprintf("/api/v1/data-collection/collections/%s/duplicate", ID)
+	_, err := c.ExecuteBuilder().
+		PostRequest(url).
+		Body(payload).
+		Status(http.StatusCreated).
 		Decode(&response).
 		Execute()
 	if err != nil {

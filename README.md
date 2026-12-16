@@ -258,6 +258,7 @@ Operations are grouped as they appear in [`contract_test/contract_test.go`](cont
 |---|---|---|---|
 | `filters_GetRuleTree` | — | — | 🕒 `GetFilterRuleTree` — live endpoint, awaiting publication in the spec |
 | `filters_GetFilters` | GET | `/api/v1/filters/` | ✅ `GetFilters` |
+| `filters_GetFilterBreakdown` | POST | `/api/v1/eligibility-count/filter-breakdown/` | ➖ Not exposed in the CLI |
 | `filters_GetEligibleCount` | POST | `/api/v1/eligibility-count/` | ✅ `GetEligibilityCount` |
 
 </details>
@@ -327,7 +328,7 @@ Operations are grouped as they appear in [`contract_test/contract_test.go`](cont
 | `taskBuilder_SetupTaskBuilderBatch` | POST | `/api/v1/data-collection/batches/{batch_id}/setup` | ✅ `SetupAITaskBuilderBatch` |
 | `taskBuilder_GetTaskBuilderBatchTaskResponses` | GET | `/api/v1/data-collection/batches/{batch_id}/responses` | ✅ `GetAITaskBuilderResponses` |
 | `taskBuilder_GetTaskBuilderBatchReport` | GET | `/api/v1/data-collection/batches/{batch_id}/report/` | ➖ Not exposed in the CLI |
-| `taskBuilder_DuplicateTaskBuilderBatch` | POST | `/api/v1/data-collection/batches/{batch_id}/duplicate` | ➖ Not exposed in the CLI |
+| `taskBuilder_DuplicateTaskBuilderBatch` | POST | `/api/v1/data-collection/batches/{batch_id}/duplicate` | ✅ `DuplicateAITaskBuilderBatch` |
 | `taskBuilder_SyncTaskBuilderBatch` | POST | `/api/v1/data-collection/batches/{batch_id}/sync` | ✅ `SyncAITaskBuilderBatch` |
 | `taskBuilder_GetBatchSyncStatus` | GET | `/api/v1/data-collection/batches/{batch_id}/syncs/{sync_id}` | ✅ `GetAITaskBuilderBatchSyncStatus` |
 | `taskBuilder_RequestBatchExport` | POST | `/api/v1/data-collection/batches/{batch_id}/export` | ✅ `InitiateBatchExport` |
@@ -383,6 +384,7 @@ Operations are grouped as they appear in [`contract_test/contract_test.go`](cont
 | `taskBuilder_CreateCollection` | POST | `/api/v1/data-collection/collections` | ✅ `CreateAITaskBuilderCollection` |
 | `taskBuilder_GetCollection` | GET | `/api/v1/data-collection/collections/{collection_id}` | ✅ `GetCollection` |
 | `taskBuilder_UpdateCollection` | PUT | `/api/v1/data-collection/collections/{collection_id}` | ✅ `UpdateCollection` |
+| `taskBuilder_DuplicateCollection` | POST | `/api/v1/data-collection/collections/{collection_id}/duplicate` | ✅ `DuplicateCollection` |
 | `taskBuilder_GetCollectionResponses` | GET | `/api/v1/data-collection/collections/{collection_id}/responses` | ➖ Not exposed in the CLI |
 | `taskBuilder_RequestCollectionExport` | POST | `/api/v1/data-collection/collections/{collection_id}/export` | ✅ `InitiateCollectionExport` |
 | `taskBuilder_GetCollectionExportStatus` | GET | `/api/v1/data-collection/collections/{collection_id}/export/{export_id}` | ✅ `GetCollectionExportStatus` |
