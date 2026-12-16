@@ -470,3 +470,18 @@ func TestDuplicateAITaskBuilderBatchRequest(t *testing.T) {
 		})
 	}
 }
+
+func TestDuplicateAITaskBuilderBatchFailsOnNon201(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"message":"Batch not found"}`))
+	}))
+	defer server.Close()
+
+	c := Client{Client: server.Client(), BaseURL: server.URL, Token: "test-token"}
+
+	if _, err := c.DuplicateAITaskBuilderBatch("missing", "", false); err == nil {
+		t.Fatal("expected an error")
+	}
+}

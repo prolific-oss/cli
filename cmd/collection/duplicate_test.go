@@ -55,6 +55,8 @@ func TestDuplicateCommandPrintsTheNewCollectionID(t *testing.T) {
 	}{
 		{name: "leaves naming to the API by default", args: []string{testDuplicateCollectionID}, wantName: ""},
 		{name: "sends the name from --name", args: []string{testDuplicateCollectionID, "--name", "Round two"}, wantName: "Round two"},
+		{name: "treats a blank --name as no name", args: []string{testDuplicateCollectionID, "--name", "   "}, wantName: ""},
+		{name: "trims the name", args: []string{testDuplicateCollectionID, "--name", "  Round two "}, wantName: "Round two"},
 		{name: "sends the name from -n", args: []string{testDuplicateCollectionID, "-n", "Round two"}, wantName: "Round two"},
 	}
 
@@ -126,5 +128,39 @@ func TestDuplicateCommandReturnsOtherErrors(t *testing.T) {
 	err := cmd.Execute()
 	if err == nil || err.Error() != "error: collection not found" {
 		t.Fatalf("expected the API error, got %v", err)
+	}
+}
+
+func TestDuplicateCommandRejectsExtraArguments(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	c := mock_client.NewMockAPI(ctrl)
+
+	cmd := collection.NewDuplicateCommand(c, &bytes.Buffer{})
+	cmd.SetArgs([]string{testDuplicateCollectionID, "another-id"})
+	cmd.SilenceUsage = true
+	cmd.SilenceErrors = true
+
+	if err := cmd.Execute(); err == nil {
+		t.Fatal("expected an error when more than one collection ID is given")
+	}
+}
+
+func TestDuplicateCommandFeatureNotEnabled(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+	c := mock_client.NewMockAPI(ctrl)
+
+	c.EXPECT().
+		DuplicateCollection(testDuplicateCollectionID, "").
+		Return(nil, errors.New("request failed: you do not currently have permission to access this feature"))
+
+	cmd := collection.NewDuplicateCommand(c, &bytes.Buffer{})
+	cmd.SetArgs([]string{testDuplicateCollectionID})
+	cmd.SilenceUsage = true
+	cmd.SilenceErrors = true
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("expected no error for feature-not-enabled, got: %v", err)
 	}
 }

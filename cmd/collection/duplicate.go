@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/prolific-oss/cli/client"
 	"github.com/prolific-oss/cli/cmd/shared"
@@ -23,7 +24,7 @@ func NewDuplicateCommand(c client.API, w io.Writer) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "duplicate <collection-id>",
-		Args:  cobra.MinimumNArgs(1),
+		Args:  cobra.ExactArgs(1),
 		Short: "Duplicate a collection",
 		Long: `Duplicate a collection
 
@@ -53,7 +54,7 @@ $ prolific collection duplicate 67890abcdef --name "Round two"
 				return errors.New("please provide a collection ID")
 			}
 
-			copied, err := c.DuplicateCollection(args[0], opts.Name)
+			copied, err := c.DuplicateCollection(args[0], strings.TrimSpace(opts.Name))
 			if err != nil {
 				if shared.IsFeatureNotEnabledError(err) {
 					ui.RenderFeatureAccessMessage(FeatureNameAITBCollection, FeatureContactURLAITBCollection)

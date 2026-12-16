@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/prolific-oss/cli/client"
 	"github.com/spf13/cobra"
@@ -50,7 +51,7 @@ $ prolific taskbuilder batch duplicate -b <batch-id> --upload-new-dataset
 				return errors.New(ErrBatchIDRequired)
 			}
 
-			batch, err := c.DuplicateAITaskBuilderBatch(opts.BatchID, opts.Name, opts.UploadNewDataset)
+			batch, err := c.DuplicateAITaskBuilderBatch(opts.BatchID, strings.TrimSpace(opts.Name), opts.UploadNewDataset)
 			if err != nil {
 				return fmt.Errorf("error: %s", err.Error())
 			}

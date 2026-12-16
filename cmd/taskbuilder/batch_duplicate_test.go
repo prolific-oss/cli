@@ -51,6 +51,8 @@ func TestBatchDuplicateCommandPrintsTheNewBatchID(t *testing.T) {
 	}{
 		{name: "leaves naming to the API and keeps the dataset by default", args: []string{"-b", testBatchUUID}},
 		{name: "sends the name", args: []string{"-b", testBatchUUID, "--name", "Round two"}, wantName: "Round two"},
+		{name: "treats a blank --name as no name", args: []string{"-b", testBatchUUID, "--name", "   "}},
+		{name: "trims the name", args: []string{"-b", testBatchUUID, "--name", "  Round two "}, wantName: "Round two"},
 		{name: "can drop the dataset", args: []string{"-b", testBatchUUID, "--upload-new-dataset"}, wantNewDataset: true},
 	}
 
