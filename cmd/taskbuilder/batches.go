@@ -20,6 +20,7 @@ func NewBatchesCommand(client client.API, w io.Writer) *cobra.Command {
 	cmd.AddCommand(
 		NewBatchCreateCommand(client, w),
 		NewBatchUpdateCommand(client, w),
+		NewBatchDuplicateCommand(client, w),
 		NewBatchExportCommand(client, w),
 		NewBatchSyncCommand(client, w),
 		NewBatchInstructionsCommand(client, w),

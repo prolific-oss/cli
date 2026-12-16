@@ -222,7 +222,9 @@ var operations = []operation{
 	}},
 	{operationID: "taskBuilder_GetTaskBuilderBatchTaskResponses", call: func(c *client.Client) { c.GetAITaskBuilderResponses("batch-id") }},
 	{operationID: "taskBuilder_GetTaskBuilderBatchReport", skip: "OUTOFSCOPE: no CLI command for batch report; GetAITaskBuilderTasks calls /tasks which is not in the spec"},
-	{operationID: "taskBuilder_DuplicateTaskBuilderBatch", skip: "OUTOFSCOPE: no CLI command for duplicating a batch"},
+	{operationID: "taskBuilder_DuplicateTaskBuilderBatch", call: func(c *client.Client) {
+		c.DuplicateAITaskBuilderBatch("batch-id", "t", true)
+	}},
 	{operationID: "taskBuilder_SyncTaskBuilderBatch", call: func(c *client.Client) { c.SyncAITaskBuilderBatch("batch-id") }},
 	{operationID: "taskBuilder_GetBatchSyncStatus", call: func(c *client.Client) { c.GetAITaskBuilderBatchSyncStatus("batch-id", "sync-id") }},
 	{operationID: "taskBuilder_RequestBatchExport", call: func(c *client.Client) {

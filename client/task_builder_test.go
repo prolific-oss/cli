@@ -426,3 +426,47 @@ func TestDuplicateCollectionFailsOnNon201(t *testing.T) {
 		t.Fatal("expected an error")
 	}
 }
+
+func TestDuplicateAITaskBuilderBatchRequest(t *testing.T) {
+	tests := []struct {
+		name       string
+		argName    string
+		newDataset bool
+		wantBody   string
+	}{
+		{name: "sends an empty body by default", wantBody: `{}`},
+		{name: "sends the name", argName: "Round two", wantBody: `{"name":"Round two"}`},
+		{name: "sends upload_new_dataset", newDataset: true, wantBody: `{"upload_new_dataset":true}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var gotMethod, gotPath, gotBody string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var body strings.Builder
+				_, _ = io.Copy(&body, r.Body)
+				gotMethod, gotPath, gotBody = r.Method, r.URL.Path, strings.TrimSpace(body.String())
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				_, _ = w.Write([]byte(`{"id":"new-id","name":"Batch (Copy)"}`))
+			}))
+			defer server.Close()
+
+			c := Client{Client: server.Client(), BaseURL: server.URL, Token: "test-token"}
+
+			got, err := c.DuplicateAITaskBuilderBatch("batch-1", tt.argName, tt.newDataset)
+			if err != nil {
+				t.Fatalf("expected no error, got %v", err)
+			}
+			if gotMethod != http.MethodPost || gotPath != "/api/v1/data-collection/batches/batch-1/duplicate" {
+				t.Fatalf("unexpected request %s %s", gotMethod, gotPath)
+			}
+			if gotBody != tt.wantBody {
+				t.Fatalf("expected body %s, got %s", tt.wantBody, gotBody)
+			}
+			if got.ID != "new-id" {
+				t.Fatalf("unexpected response %+v", got)
+			}
+		})
+	}
+}

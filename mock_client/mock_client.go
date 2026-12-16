@@ -448,6 +448,21 @@ func (mr *MockAPIMockRecorder) DeleteSurveyResponse(surveyID, responseID interfa
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSurveyResponse", reflect.TypeOf((*MockAPI)(nil).DeleteSurveyResponse), surveyID, responseID)
 }
 
+// DuplicateAITaskBuilderBatch mocks base method.
+func (m *MockAPI) DuplicateAITaskBuilderBatch(batchID, name string, uploadNewDataset bool) (*client.CreateAITaskBuilderBatchResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DuplicateAITaskBuilderBatch", batchID, name, uploadNewDataset)
+	ret0, _ := ret[0].(*client.CreateAITaskBuilderBatchResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DuplicateAITaskBuilderBatch indicates an expected call of DuplicateAITaskBuilderBatch.
+func (mr *MockAPIMockRecorder) DuplicateAITaskBuilderBatch(batchID, name, uploadNewDataset interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DuplicateAITaskBuilderBatch", reflect.TypeOf((*MockAPI)(nil).DuplicateAITaskBuilderBatch), batchID, name, uploadNewDataset)
+}
+
 // DuplicateCollection mocks base method.
 func (m *MockAPI) DuplicateCollection(ID, name string) (*model.Collection, error) {
 	m.ctrl.T.Helper()
