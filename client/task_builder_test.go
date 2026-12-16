@@ -2,6 +2,7 @@ package client
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -367,4 +368,61 @@ func TestCreateAITaskBuilderBatchSendsTheReviewRequest(t *testing.T) {
 			t.Fatalf("expected no review; got %v", body["review"])
 		}
 	})
+}
+
+func TestDuplicateCollectionRequest(t *testing.T) {
+	tests := []struct {
+		name     string
+		argName  string
+		wantBody string
+	}{
+		{name: "omits the name so the API names the copy", argName: "", wantBody: `{}`},
+		{name: "sends the name", argName: "Round two", wantBody: `{"name":"Round two"}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var gotMethod, gotPath, gotBody string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var body strings.Builder
+				_, _ = io.Copy(&body, r.Body)
+				gotMethod, gotPath, gotBody = r.Method, r.URL.Path, strings.TrimSpace(body.String())
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				_, _ = w.Write([]byte(`{"id":"new-id","name":"Product feedback (Copy)"}`))
+			}))
+			defer server.Close()
+
+			c := Client{Client: server.Client(), BaseURL: server.URL, Token: "test-token"}
+
+			got, err := c.DuplicateCollection("coll-1", tt.argName)
+			if err != nil {
+				t.Fatalf("expected no error, got %v", err)
+			}
+			if gotMethod != http.MethodPost || gotPath != "/api/v1/data-collection/collections/coll-1/duplicate" {
+				t.Fatalf("unexpected request %s %s", gotMethod, gotPath)
+			}
+			if gotBody != tt.wantBody {
+				t.Fatalf("expected body %s, got %s", tt.wantBody, gotBody)
+			}
+			if got.ID != "new-id" || got.Name != "Product feedback (Copy)" {
+				t.Fatalf("unexpected response %+v", got)
+			}
+		})
+	}
+}
+
+func TestDuplicateCollectionFailsOnNon201(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"message":"Collection not found"}`))
+	}))
+	defer server.Close()
+
+	c := Client{Client: server.Client(), BaseURL: server.URL, Token: "test-token"}
+
+	if _, err := c.DuplicateCollection("missing", ""); err == nil {
+		t.Fatal("expected an error")
+	}
 }

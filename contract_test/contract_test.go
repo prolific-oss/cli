@@ -136,6 +136,7 @@ var operations = []operation{
 		c.GetFilterRuleTree("ws-id")
 	}},
 	{operationID: "filters_GetFilters", call: func(c *client.Client) { c.GetFilters("ws-id") }},
+	{operationID: "filters_GetFilterBreakdown", skip: "OUTOFSCOPE: no CLI command for the filter breakdown"},
 	{operationID: "filters_SearchFilters", skip: "UNADVERTISED: gradual rollout, in the spec but not advertised yet", call: func(c *client.Client) {
 		c.SearchFilters("developer", "ws-id", 25, 0)
 	}},
@@ -283,6 +284,9 @@ var operations = []operation{
 			CollectionItems: []model.Page{},
 			TaskDetails:     &model.TaskDetails{TaskName: "t", TaskIntroduction: "t", TaskSteps: "t"},
 		})
+	}},
+	{operationID: "taskBuilder_DuplicateCollection", call: func(c *client.Client) {
+		c.DuplicateCollection("coll-id", "t")
 	}},
 	{operationID: "taskBuilder_GetCollectionResponses", skip: "OUTOFSCOPE: no CLI command for getting collection responses"},
 	{operationID: "taskBuilder_RequestCollectionExport", call: func(c *client.Client) {

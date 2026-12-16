@@ -448,6 +448,21 @@ func (mr *MockAPIMockRecorder) DeleteSurveyResponse(surveyID, responseID interfa
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSurveyResponse", reflect.TypeOf((*MockAPI)(nil).DeleteSurveyResponse), surveyID, responseID)
 }
 
+// DuplicateCollection mocks base method.
+func (m *MockAPI) DuplicateCollection(ID, name string) (*model.Collection, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DuplicateCollection", ID, name)
+	ret0, _ := ret[0].(*model.Collection)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DuplicateCollection indicates an expected call of DuplicateCollection.
+func (mr *MockAPIMockRecorder) DuplicateCollection(ID, name interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DuplicateCollection", reflect.TypeOf((*MockAPI)(nil).DuplicateCollection), ID, name)
+}
+
 // DuplicateStudy mocks base method.
 func (m *MockAPI) DuplicateStudy(ID string) (*model.Study, error) {
 	m.ctrl.T.Helper()
