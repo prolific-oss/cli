@@ -4,8 +4,14 @@
 
 <!-- Add manual release notes here. They will be merged into the generated changelog at release time. -->
 
+## 1.3.6
+
 - Added `collection duplicate <collection-id>`, which copies a collection into the same workspace and prints the new collection's ID. The copy is named `<original> (Copy)` unless you pass `--name`.
 - Added `taskbuilder batch duplicate -b <batch-id>`, which copies a batch and prints the new batch's ID. The copy shares the original's dataset unless you pass `--upload-new-dataset`, and is named `<original> (Copy)` unless you pass `--name`.
+
+### Collections
+
+- Add duplicate commands for collections and batches (#588)
 
 ## 1.3.5
 
