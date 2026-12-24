@@ -8,7 +8,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11 // MIT
 	github.com/charmbracelet/lipgloss v1.1.1 // MIT
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/golang/mock v1.6.0 // Apache 2.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mitchellh/go-homedir v1.1.0 // MIT
