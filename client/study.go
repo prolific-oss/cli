@@ -232,3 +232,19 @@ func (c *Client) TestStudy(ID string) (*TestStudyResponse, error) {
 
 	return &response, nil
 }
+
+// ExportDemographics triggers a demographic data export for all submissions in a study.
+func (c *Client) ExportDemographics(ID string) (string, error) {
+	url := fmt.Sprintf("/api/v1/studies/%s/demographic-export/", ID)
+	httpResponse, err := c.ExecuteBuilder().PostRequest(url).Body(struct{}{}).Execute()
+	if err != nil {
+		return "", err
+	}
+
+	responseBody, err := io.ReadAll(httpResponse.Body)
+	if err != nil {
+		return "", fmt.Errorf("unable to read response body: %w", err)
+	}
+
+	return string(responseBody), nil
+}

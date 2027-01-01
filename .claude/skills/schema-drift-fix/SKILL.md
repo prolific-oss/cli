@@ -47,7 +47,7 @@ Before touching any code, present:
 
 Follow the "Adding a New Command" checklist in `AGENTS.md` (step 7, "If new API methods are needed") — the same checklist `schema-drift-check.yml`'s filed issue paraphrases:
 
-1. Update the `API` interface in `client/client.go` and implement on the `Client` struct
+1. Update the `API` interface in `client/client.go` and implement on the `Client` struct in the matching domain file (e.g. `client/collection.go`)
 2. Add/update request/response structs in `client/payloads.go`/`client/responses.go`
 3. Run `make test-gen-mock`
 4. Update the relevant entry in `contract_test/contract_test.go`'s `operations` table
@@ -74,6 +74,6 @@ This skill never commits, pushes, or opens a PR. Summarize what changed; if an i
 | Schema drift detection workflow | `.github/workflows/schema-drift-check.yml` |
 | Adding a New API Method checklist | `AGENTS.md` — "Adding a New Command", step 7 |
 | Contract test operations table | `contract_test/contract_test.go` |
-| Client method example | `client/client.go` |
+| Client method example | `client/collection.go` |
 
 $ARGUMENTS

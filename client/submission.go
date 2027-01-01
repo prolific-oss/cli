@@ -2,6 +2,7 @@ package client
 
 import (
 	"fmt"
+	"net/http"
 )
 
 // GetSubmissions will return submission data for a given study.
@@ -59,6 +60,38 @@ func (c *Client) TransitionSubmission(ID string, payload TransitionSubmissionPay
 func (c *Client) BulkApproveSubmissions(payload BulkApproveSubmissionsPayload) error {
 	url := "/api/v1/submissions/bulk-approve/"
 	_, err := c.ExecuteBuilder().PostRequest(url).Body(payload).Execute()
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// CreateBonusPayments creates bonus payment records for participants in a study.
+func (c *Client) CreateBonusPayments(payload CreateBonusPaymentsPayload) (*CreateBonusPaymentsResponse, error) {
+	var response CreateBonusPaymentsResponse
+
+	url := "/api/v1/submissions/bonus-payments/"
+	_, err := c.ExecuteBuilder().
+		PostRequest(url).
+		Body(payload).
+		Status(http.StatusCreated).
+		Decode(&response).
+		Execute()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+}
+
+// PayBonusPayments triggers asynchronous payment of previously created bonus records.
+func (c *Client) PayBonusPayments(id string) error {
+	url := fmt.Sprintf("/api/v1/bulk-bonus-payments/%s/pay/", id)
+	_, err := c.ExecuteBuilder().
+		PostRequest(url).
+		Status(http.StatusAccepted).
+		Execute()
 	if err != nil {
 		return err
 	}
