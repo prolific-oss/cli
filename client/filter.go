@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/prolific-oss/cli/model"
 )
@@ -175,6 +176,47 @@ func (c *Client) CreateFilterSet(filterSet model.CreateFilterSet) (*CreateFilter
 		Body(filterSet).
 		Decode(&response).
 		Execute()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+}
+
+// GetEligibilityCount returns the number of participants matching a set of
+// filters, without creating a study.
+func (c *Client) GetEligibilityCount(payload EligibilityCountPayload) (*EligibilityCountResponse, error) {
+	var response EligibilityCountResponse
+
+	const url = "/api/v1/eligibility-count/"
+	_, err := c.ExecuteBuilder().
+		PostRequest(url).
+		Body(payload).
+		Status(http.StatusOK).
+		Decode(&response).
+		Execute()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+}
+
+// GetRewardRecommendations will return Prolific's recommended reward-per-hour
+// rates for a workspace and currency, optionally scoped to a set of screener
+// filter IDs.
+func (c *Client) GetRewardRecommendations(workspaceID, currency string, screenerIDs []string) (*RewardRecommendationsResponse, error) {
+	var response RewardRecommendationsResponse
+
+	query := url.Values{}
+	query.Set(paramWorkspaceID, workspaceID)
+	query.Set("currency", currency)
+	if len(screenerIDs) > 0 {
+		query.Set("screener_ids", strings.Join(screenerIDs, ","))
+	}
+
+	requestURL := "/api/v1/reward-recommendations/?" + query.Encode()
+	_, err := c.ExecuteBuilder().GetInto(requestURL, &response)
 	if err != nil {
 		return nil, err
 	}

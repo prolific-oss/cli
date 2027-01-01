@@ -32,7 +32,8 @@ cmd/                 Cobra commands (one package per API resource)
   ├── shared/        Shared utilities
   └── root.go        Main CLI initialization and command registration
 client/              API interface and HTTP client
-  ├── client.go      API interface and Client implementation
+  ├── client.go      API interface, Client core (Execute, GetMe)
+  ├── <domain>.go    Client methods per resource (study.go, collection.go, ...)
   ├── payloads.go    Request payload structs
   └── responses.go   Response types
 model/               Domain models (one package per entity)
@@ -246,7 +247,7 @@ The pre-commit hook (installed by `make install`) runs `make lint` and `make tes
 6. Register the parent command in `cmd/root.go`
 7. If new API methods are needed:
    - Add to the `API` interface in `client/client.go`
-   - Implement on the `Client` struct
+   - Implement on the `Client` struct in the matching domain file (e.g. `client/collection.go`, `client/study.go`), not `client/client.go`
    - Add request/response structs to `payloads.go`/`responses.go`
    - Run `make test-gen-mock`
    - Add an entry (or update an existing `skip`) for the operation in `contract_test/contract_test.go`'s `operations` table, then run `make readme-coverage` to regenerate the API coverage table in `README.md`

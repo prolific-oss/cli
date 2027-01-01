@@ -98,7 +98,7 @@ Create/update `model/{resource}.go`:
 
 1. Add response type to `client/responses.go`
 2. Add method signature to `API` interface in `client/client.go`
-3. Implement method on `Client` struct
+3. Implement method on `Client` struct in the matching domain file (e.g. `client/collection.go`)
 
 ### 2.3 Command Layer
 
@@ -168,7 +168,7 @@ Report results and any issues found.
 | ACTION command | `cmd/study/transition.go` |
 | Parent command | `cmd/collection/collection.go` |
 | Model | `model/collection.go` |
-| Client method | `client/client.go:GetCollections` |
+| Client method | `client/collection.go:GetCollections` |
 | Test pattern | `cmd/workspace/list_test.go` |
 
 $ARGUMENTS
